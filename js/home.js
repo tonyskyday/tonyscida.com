@@ -86,6 +86,31 @@
     else global.addEventListener('load', land);
   }
 
+  // Cards linking to "?subject=…#contact" set the dropdown in place instead of reloading the page.
+  function initSubjectLinks(doc) {
+    var sel = doc.getElementById('interest');
+    var contact = doc.getElementById('contact');
+    if (!sel || !contact) return;
+    var values = [];
+    for (var i = 0; i < sel.options.length; i++) values.push(sel.options[i].value);
+    var links = doc.querySelectorAll('a[href*="subject="][href$="#contact"]');
+    for (var j = 0; j < links.length; j++) {
+      links[j].addEventListener('click', function (e) {
+        var idx = matchSubject(this.search, values);
+        if (idx === -1 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+        e.preventDefault();
+        sel.selectedIndex = idx;
+        contact.scrollIntoView({ behavior: smoothScroll() ? 'smooth' : 'auto' });
+        var name = doc.getElementById('name');
+        if (name) name.focus({ preventScroll: true });
+      });
+    }
+  }
+
+  function smoothScroll() {
+    return !(global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+
   var api = { localISODate: localISODate, upcomingIndexes: upcomingIndexes, seeAllNeeded: seeAllNeeded, matchSubject: matchSubject };
 
   if (typeof module !== 'undefined' && module.exports) {
@@ -94,6 +119,7 @@
     var start = function () {
       initPerformances(global.document, localISODate(new Date()));
       initSubject(global.document, global.location.search);
+      initSubjectLinks(global.document);
     };
     if (global.document.readyState === 'loading') {
       global.document.addEventListener('DOMContentLoaded', start);
