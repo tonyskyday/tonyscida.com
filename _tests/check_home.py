@@ -333,9 +333,27 @@ def perf_fixture_dates(doc, html):
 
 @check
 def home_script_loaded(doc, html):
-    srcs = [n.attrs.get("src") for n in doc.find_all("script")]
+    srcs = [(n.attrs.get("src") or "").split("?")[0] for n in doc.find_all("script")]
     assert "/js/home.js" in srcs, f"home.js not loaded: {srcs}"
     assert (SITE_DIR / "js/home.js").is_file(), "js/home.js missing from the build"
+
+
+@check
+def assets_versioned(doc, html):
+    # The stylesheet and script keep the same address between deploys, and GitHub Pages
+    # lets browsers reuse them for 10 minutes; a per-build ?v= makes each deploy fetch
+    # its own copy instead of drawing new HTML with the old CSS.
+    css = [n.attrs.get("href") or "" for n in doc.find_all("link")
+           if (n.attrs.get("href") or "").startswith("/css/main.css")]
+    js = [n.attrs.get("src") or "" for n in doc.find_all("script")
+          if (n.attrs.get("src") or "").startswith("/js/home.js")]
+    assert css and js, f"stylesheet or script missing: {css} {js}"
+    versions = set()
+    for url in css + js:
+        m = re.fullmatch(r"/(?:css/main\.css|js/home\.js)\?v=(\d+)", url)
+        assert m, f"not versioned: {url}"
+        versions.add(m.group(1))
+    assert len(versions) == 1, f"stylesheet and script versions differ: {versions}"
 
 
 @check
