@@ -95,9 +95,13 @@ plugins: []
 sass:
   style: compressed
 
-# Exclude from build
+# Exclude from build. GitHub Pages (Jekyll 3) drops its default list when this one
+# is set, so vendor/ and node_modules/ (where CI and npm install things) are listed too.
 exclude:
   - Gemfile
   - Gemfile.lock
   - README.md
   - LICENCE
+  - CLAUDE.md
+  - vendor/
+  - node_modules/

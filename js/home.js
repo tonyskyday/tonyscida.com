@@ -66,9 +66,19 @@
     card.classList.toggle('has-more-desktop', need.desktop);
     more.hidden = false;
     more.addEventListener('click', function () {
+      // The button disappears, so move focus to the first date it revealed.
+      var first = null;
+      var shown = card.querySelectorAll('.perf-item');
+      for (var k = 0; k < shown.length && !first; k++) {
+        if (shown[k].offsetParent === null) first = shown[k];
+      }
       list.removeAttribute('data-collapsed');
       card.classList.remove('has-more-phone', 'has-more-desktop');
       more.hidden = true;
+      if (first) {
+        first.setAttribute('tabindex', '-1');
+        first.focus();
+      }
     });
   }
 

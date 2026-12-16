@@ -91,3 +91,52 @@ test('startup_respects_user_focus', () => {
   assert.equal(select.selectedIndex, 3);
   assert.deepEqual(log, [], 'must not move a visitor who is already in a field');
 });
+
+// A perf card with five upcoming dates, laid out like desktop: three shown until expanded.
+function fakePerfCard() {
+  const log = [];
+  let collapsed = false;
+  let onMore = null;
+  const list = {
+    setAttribute(name) { if (name === 'data-collapsed') collapsed = true; },
+    removeAttribute(name) { if (name === 'data-collapsed') collapsed = false; },
+  };
+  const items = ['2099-01-01', '2099-02-01', '2099-03-01', '2099-04-01', '2099-05-01'].map((date, i) => ({
+    i,
+    attrs: { 'data-date': date },
+    parentNode: list,
+    getAttribute(name) { return this.attrs[name] ?? null; },
+    setAttribute(name, value) { this.attrs[name] = value; },
+    get offsetParent() { return collapsed && i >= 3 ? null : list; },
+    focus() { log.push('focus:item' + i); },
+  }));
+  const more = { hidden: true, addEventListener(type, fn) { if (type === 'click') onMore = fn; } };
+  const card = {
+    classList: { toggle() {}, remove() {} },
+    querySelector: (sel) => ({ '.perf-list': list, '.perf-more': more })[sel] || null,
+    querySelectorAll: (sel) => (sel === '.perf-item' ? items : []),
+  };
+  const doc = {
+    readyState: 'complete',
+    body: {},
+    activeElement: null,
+    getElementById: () => null,
+    querySelector: (sel) => (sel === '.card--perf' ? card : null),
+    querySelectorAll: () => [],
+    addEventListener() {},
+  };
+  doc.activeElement = doc.body;
+  const win = { document: doc, location: { search: '' }, addEventListener() {}, setTimeout: (fn) => fn(), matchMedia: () => ({ matches: false }) };
+  win.window = win;
+  vm.runInNewContext(SRC, win);
+  return { log, items, more, click: () => onMore() };
+}
+
+test('see_all_moves_focus_to_first_revealed_date', () => {
+  const { log, items, more, click } = fakePerfCard();
+  assert.equal(more.hidden, false);
+  click();
+  assert.equal(more.hidden, true);
+  assert.deepEqual(log, ['focus:item3'], 'focus must land on the first date the button revealed');
+  assert.equal(items[3].attrs.tabindex, '-1');
+});

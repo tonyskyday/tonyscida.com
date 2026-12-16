@@ -124,7 +124,9 @@ def profile_present(doc, html):
     h1 = p.find("h1")
     assert h1 and h1.text() == "Tony Scida", "h1 Tony Scida missing"
     assert "Musician · Communicator" in p.text(), "tagline missing"
-    assert any(i.attrs.get("src") == "/img/headshot.jpg" for i in p.find_all("img")), "headshot missing"
+    shot = next((i for i in p.find_all("img") if i.attrs.get("src") == "/img/headshot.jpg"), None)
+    assert shot is not None, "headshot missing"
+    assert shot.attrs.get("alt") == "", "headshot alt should be empty: the name heading right below already says it"
     assert any(a.attrs.get("href") == "#contact" and "Send me a message" in a.text() for a in p.find_all("a")), \
         "Send me a message link missing"
 
@@ -248,6 +250,14 @@ def contact_form(doc, html):
 def no_scale_shuffle_link(doc, html):
     bad = [n.attrs["href"] for n in doc.iter() if "scale-shuffle" in (n.attrs.get("href") or "")]
     assert not bad, f"scale-shuffle links: {bad}"
+
+
+@check
+def private_files_not_published(doc, html):
+    leaked = [n for n in ("CLAUDE.md", "README.md", "Gemfile", "Gemfile.lock", "_docs", "_tests", ".github", "vendor")
+              if (SITE_DIR / n).exists()]
+    assert not leaked, f"published but shouldn't be: {leaked}"
+    assert (SITE_DIR / "files/resources.json").is_file(), "files/resources.json must stay published"
 
 
 @check
