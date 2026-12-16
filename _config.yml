@@ -4,9 +4,10 @@ tagline: "Musician · Communicator"
 author: Tony Scida
 email: tony@tonyscida.com
 location: "Richmond, Virginia"
+# The build-time performance filter compares dates in this zone, so a same-evening show isn't dropped.
 timezone: America/New_York
 
-# Hero section
+# Profile panel bio (hero.description)
 hero:
   description: "Trumpet player, teacher, and founder of Fanfare Studio. I help musicians and arts organizations tell their stories."
 
@@ -18,7 +19,8 @@ baseurl: ""
 headshot: "/img/headshot.jpg"
 fanfare_logo: "/img/fanfare-logo.png"
 
-# Destination cards
+# Destination cards. Each subject must match an <option value> in the contact form's
+# #interest select (_layouts/front.html), or the card just reloads the page.
 cards:
   lessons:
     title: "Trumpet lessons"
@@ -35,16 +37,18 @@ fanfare:
   title: "Fanfare Studio"
   subtitle: "Writing, communications strategy and creative development for companies and organizations"
 
-# About paragraph (markdown)
+# About paragraph (markdown, a single paragraph: the layout strips the <p> tags)
 about: "I play trumpet with the [Richmond Philharmonic](https://www.richmondphilharmonic.org) and the Richmond Brass and Percussion Consort, and teach beginner through intermediate students in person around Richmond or online. By day I run [Fanfare Studio](https://yourfanfare.com), a creative communications firm I founded in 2021 after 20+ years in PR, advertising and nonprofit management — including 12 years at [The Hodges Partnership](https://www.hodgespart.com)."
 
 # Performances section
 performances:
   title: "Hear me play"
   subtitle: "Richmond and beyond"
+  # The layout appends " Instagram." (linked, from _data/social.yml) to this sentence.
   fallback: "More dates coming soon — follow along on"
 
-# Photography card (first 4 shown on desktop, first 3 on phones)
+# Photography card. Order matters: only the first 4 are shown (limit in _layouts/front.html);
+# phones hide the 4th via CSS. The rest are kept for easy swapping.
 photography:
   title: "Photography"
   link_text: "More on Glass"
@@ -80,7 +84,8 @@ contact:
 # Contact form (Formspree)
 formspree_id: "mykwgeyo"
 
-# Toggle to hide performances section (for testing)
+# true = list no dates; the "Hear me play" card stays and shows only the
+# "More dates coming soon" tile. _tests/hide_perf.yml uses this.
 hide_performances: false
 
 # Build settings

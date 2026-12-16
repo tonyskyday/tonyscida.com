@@ -1,15 +1,25 @@
 #!/usr/bin/env python3
-"""Checks for the built homepage. Usage: python3 _tests/check_home.py _site/index.html [--only name,name]
+"""Checks for the built homepage (stdlib only).
 
-Stdlib only. Prints each failing check and exits 1 if any fail.
+Usage: python3 _tests/check_home.py SITE/index.html [options]
+  --only a,b         run only these checks (unknown names are an error)
+  --hide-perf        the build used _tests/hide_perf.yml (no performances)
+  --today YYYY-MM-DD the build's "today" (default: today in America/New_York, as in _config.yml)
+  --data-dir DIR     the _data folder the build used (default: _data)
+  --fixture          the build used _tests/pinned.yml; check the fixture's exact dates
+
+Prints PASS / FAIL / SKIP / ERROR per check and a summary; exits 1 if any fail or error.
 """
 import re
 import sys
-from datetime import date
+from datetime import date, datetime
+from zoneinfo import ZoneInfo
 from html.parser import HTMLParser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+# Void HTML tags, plus SVG children that the site's markup writes as <path ...></path> or self-closed;
+# treating them as void keeps the tree from nesting following siblings inside them.
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr",
         "path", "circle", "rect", "stop", "line", "polyline", "polygon", "ellipse"}
 
@@ -80,13 +90,20 @@ def parse(html):
     return b.root
 
 
-def read_yaml_scalar(path, key):
-    m = re.search(rf'^{key}:\s*"(.*)"\s*$', (ROOT / path).read_text(), re.M)
+def read_yaml_scalar(name, key):
+    m = re.search(rf'^{key}:\s*"(.*)"\s*$', (DATA_DIR / name).read_text(), re.M)
     return m.group(1).replace('\\"', '"') if m else None
 
 
+DATE_LINE = re.compile(r"^\s*-?\s*date:\s*(.*?)\s*$", re.M)
+
+
 def performance_dates():
-    return re.findall(r"^- date:\s*(\d{4}-\d{2}-\d{2})", (ROOT / "_data/performances.yml").read_text(), re.M)
+    return [d.strip('"\'') for d in DATE_LINE.findall((DATA_DIR / "performances.yml").read_text())]
+
+
+class Skip(Exception):
+    """Raised by a check that does not apply to this build."""
 
 
 CHECKS = {}
@@ -97,7 +114,7 @@ def check(fn):
     return fn
 
 
-# ---------- Task 1: structure ----------
+# ---------- Structure ----------
 
 @check
 def profile_present(doc, html):
@@ -159,7 +176,7 @@ def fanfare_link(doc, html):
 @check
 def blog_card(doc, html):
     c = _card(doc, "blog")
-    title, url = read_yaml_scalar("_data/blog.yml", "title"), read_yaml_scalar("_data/blog.yml", "url")
+    title, url = read_yaml_scalar("blog.yml", "title"), read_yaml_scalar("blog.yml", "url")
     assert _card_href(doc, "blog") == url, f"blog href {_card_href(doc, 'blog')} != {url}"
     assert title in c.text(), f"blog title {title!r} missing"
 
@@ -197,7 +214,7 @@ def _contrast(a, b):
 
 @check
 def form_field_contrast(doc, html):
-    css = (ROOT / "_site/css/main.css").read_text()
+    css = (SITE_DIR / "css/main.css").read_text()
     m = re.search(r"\.form-input,\s*\.form-select,\s*\.form-textarea\s*\{[^}]*?border:\s*1px solid (#[0-9a-fA-F]{3,6})", css)
     assert m, "form field border rule not found"
     ratio = _contrast(m.group(1), "#1a2420")
@@ -238,7 +255,7 @@ def no_favicon_ico(doc, html):
     assert "favicon.ico" not in html
 
 
-# ---------- Task 2: performances ----------
+# ---------- Performances ----------
 
 def _perf_items(doc):
     return doc.find_all(cls="perf-item")
@@ -270,36 +287,115 @@ def perf_fallback_present(doc, html):
 @check
 def perf_fallback_when_empty(doc, html):
     if not HIDE_PERF:
-        return  # only meaningful against the hide_perf build
+        raise Skip("only meaningful against the hide_perf build")
     c = _card(doc, "perf")
     assert not _perf_items(doc), "items rendered despite hide_performances"
     assert c.find(cls="perf-fallback") is not None
 
 
-BUILD_DATE = date.today()
+@check
+def perf_dates_valid(doc, html):
+    text = (DATA_DIR / "performances.yml").read_text()
+    entries = len(re.findall(r"^- ", text, re.M))
+    dates = performance_dates()
+    bad = [d for d in dates if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", d)]
+    assert not bad, f"performance dates must be YYYY-MM-DD (unreadable dates are silently dropped): {bad}"
+    assert entries == len(dates), f"{entries} performances but {len(dates)} date: lines — an entry has no date"
+
+
+@check
+def perf_state_classes(doc, html):
+    c = _card(doc, "perf")
+    n = len(_perf_items(doc))
+    assert ("is-empty" in c.classes) == (n == 0), f"is-empty with {n} items: {c.classes}"
+    assert ("is-full" in c.classes) == (n >= 3), f"is-full with {n} items: {c.classes}"
+
+
+@check
+def perf_fixture_dates(doc, html):
+    if not FIXTURE:
+        raise Skip("only meaningful against the pinned build")
+    dates = [i.attrs.get("data-date") for i in _perf_items(doc)]
+    assert dates == ["2026-04-01", "2026-04-12", "2026-04-18", "2026-05-03"], dates
+
+
+# ---------- What js/home.js depends on ----------
+
+@check
+def home_script_loaded(doc, html):
+    srcs = [n.attrs.get("src") for n in doc.find_all("script")]
+    assert "/js/home.js" in srcs, f"home.js not loaded: {srcs}"
+    assert (SITE_DIR / "js/home.js").is_file(), "js/home.js missing from the build"
+
+
+@check
+def js_hooks_present(doc, html):
+    assert doc.find("select", id="interest") is not None, "select#interest missing"
+    assert doc.find("input", id="name") is not None, "input#name missing"
+    assert doc.find(id="contact") is not None, "#contact missing"
+    c = _card(doc, "perf")
+    assert c.find(cls="perf-list") is not None, ".perf-list missing"
+    more = c.find("button", cls="perf-more")
+    assert more is not None and "hidden" in more.attrs, "button.perf-more[hidden] missing"
+
+
+@check
+def no_empty_hrefs(doc, html):
+    bad = [n.text()[:40] or n.attrs.get("aria-label") for n in doc.find_all("a") if not (n.attrs.get("href") or "").strip()]
+    assert not bad, f"links with no href: {bad}"
+
+
+ROOT_DATA = ROOT / "_data"
+DATA_DIR = ROOT_DATA
+SITE_DIR = ROOT / "_site"
+BUILD_DATE = datetime.now(ZoneInfo("America/New_York")).date()
 HIDE_PERF = False
+FIXTURE = False
+
+
+def _arg(argv, flag):
+    if flag not in argv:
+        return None
+    i = argv.index(flag)
+    if i + 1 >= len(argv):
+        sys.exit(f"{flag} needs a value")
+    return argv[i + 1]
 
 
 def main(argv):
-    global HIDE_PERF
+    global HIDE_PERF, FIXTURE, BUILD_DATE, DATA_DIR, SITE_DIR
     path = Path(argv[1])
-    only = None
-    if "--only" in argv:
-        only = set(argv[argv.index("--only") + 1].split(","))
+    SITE_DIR = path.parent
+    only = set(_arg(argv, "--only").split(",")) if "--only" in argv else None
+    if only and only - CHECKS.keys():
+        print(f"unknown checks: {sorted(only - CHECKS.keys())}")
+        return 2
     HIDE_PERF = "--hide-perf" in argv
+    FIXTURE = "--fixture" in argv
+    if "--today" in argv:
+        BUILD_DATE = date.fromisoformat(_arg(argv, "--today"))
+    if "--data-dir" in argv:
+        DATA_DIR = (ROOT / _arg(argv, "--data-dir")).resolve()
     html = path.read_text()
     doc = parse(html)
-    failed = 0
+    ran = failed = skipped = 0
     for name, fn in CHECKS.items():
         if only and name not in only:
             continue
+        ran += 1
         try:
             fn(doc, html)
             print(f"PASS {name}")
+        except Skip as e:
+            skipped += 1
+            print(f"SKIP {name}: {e}")
         except AssertionError as e:
             failed += 1
             print(f"FAIL {name}: {e}")
-    print(f"{len(CHECKS) if not only else len(only) - 0} checks, {failed} failed")
+        except Exception as e:  # a broken check must not hide the rest
+            failed += 1
+            print(f"ERROR {name}: {type(e).__name__}: {e}")
+    print(f"{ran} checks, {failed} failed, {skipped} skipped")
     return 1 if failed else 0
 
 

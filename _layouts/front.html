@@ -56,7 +56,7 @@
                             {% if performance.link %}<a href="{{ performance.link }}" target="_blank" rel="noopener" class="perf-info">Info <span aria-hidden="true">↗</span></a>{% endif %}
                         </article>
                         {% endfor %}
-                        <p class="perf-fallback">{{ site.performances.fallback }} <a href="{{ instagram.url }}" target="_blank" rel="noopener">Instagram</a>.</p>
+                        <p class="perf-fallback">{{ site.performances.fallback }}{% if instagram.url %} <a href="{{ instagram.url }}" target="_blank" rel="noopener">Instagram</a>{% else %} social media{% endif %}.</p>
                     </div>
                     <button type="button" class="perf-more" hidden>See all dates</button>
                 </section>

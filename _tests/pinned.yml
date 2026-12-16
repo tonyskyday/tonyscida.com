@@ -1,0 +1,3 @@
+# Build with a fixed "today" and fixture performances: see _tests/run.sh
+time: 2026-04-01 12:00:00 -0400
+data_dir: _tests/fixture_data

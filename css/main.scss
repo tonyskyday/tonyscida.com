@@ -132,6 +132,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 }
 
 // Pin the panel only when the window is tall enough to show all of it.
+// 680px ≈ the panel's height + its 32px offset; recheck if the bio or social row grows.
 @media (min-width: $desktop) and (min-height: 680px) {
     .profile {
         position: sticky;
@@ -443,6 +444,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
     @include desktop {
         display: block;
         .is-full & { display: none; }
+        // Fill the empty grid slots: alone (no dates) span 3, after one date span 2,
+        // after two dates 1 slot; hidden by .is-full.
         &:nth-child(1) { grid-column: span 3; }
         &:nth-child(2) { grid-column: span 2; }
     }

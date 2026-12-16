@@ -1,4 +1,9 @@
-/* Homepage behavior: hide past performances, "See all dates", and ?subject= form preselect. */
+/* Homepage behavior (loaded by _layouts/front.html):
+ * - removes past performances and sets the card's is-empty / is-full / has-more-* classes,
+ * - "See all dates",
+ * - ?subject= on arrival preselects the contact dropdown (scale-shuffle.html links here),
+ * - lessons/event cards set the dropdown in place instead of reloading.
+ * The pure functions are exported for _tests/home.test.js. */
 (function (global) {
   'use strict';
 
@@ -21,6 +26,7 @@
   }
 
   // Phone shows one date, desktop shows three, before "See all dates".
+  // Keep in step with the nth-child rules for .perf-list[data-collapsed] in css/main.scss.
   function seeAllNeeded(count) {
     return { phone: count > 1, desktop: count > 3 };
   }
@@ -32,6 +38,7 @@
     try {
       return values.indexOf(decodeURIComponent(m[1].replace(/\+/g, ' ')));
     } catch (e) {
+      if (!(e instanceof URIError)) throw e;
       return -1; // malformed escape such as "100%"
     }
   }
@@ -44,6 +51,7 @@
     var dates = [];
     for (var i = 0; i < items.length; i++) dates.push(items[i].getAttribute('data-date') || '');
     var keep = upcomingIndexes(dates, today);
+    // Remove (not hide) past items: the CSS counts items with :nth-child.
     for (var j = 0; j < items.length; j++) {
       if (keep.indexOf(j) === -1) items[j].parentNode.removeChild(items[j]);
     }
@@ -64,6 +72,7 @@
     });
   }
 
+  // Still needed although cards are handled in place: scale-shuffle.html links to /?subject=scale-shuffle#contact.
   function initSubject(doc, search) {
     var sel = doc.getElementById('interest');
     if (!sel) return;
@@ -78,6 +87,9 @@
     // so scroll and focus once the page has finished loading.
     var land = function () {
       setTimeout(function () {
+        // Leave a visitor alone who is already typing somewhere (slow connections).
+        var active = doc.activeElement;
+        if (active && active !== doc.body) return;
         if (contact) contact.scrollIntoView();
         if (name) name.focus({ preventScroll: true });
       }, 0);
@@ -86,7 +98,8 @@
     else global.addEventListener('load', land);
   }
 
-  // Cards linking to "?subject=…#contact" set the dropdown in place instead of reloading the page.
+  // Links to "?subject=…#contact" (the lessons/event cards) set the dropdown in place instead of reloading.
+  // The URL is left as is; modifier clicks and unknown subjects fall back to normal navigation.
   function initSubjectLinks(doc) {
     var sel = doc.getElementById('interest');
     var contact = doc.getElementById('contact');
@@ -116,10 +129,14 @@
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = api;
   } else if (global.document) {
+    var safely = function (fn) {
+      try { fn(); } catch (e) { if (global.console) global.console.error('home.js', e); }
+    };
     var start = function () {
-      initPerformances(global.document, localISODate(new Date()));
-      initSubject(global.document, global.location.search);
-      initSubjectLinks(global.document);
+      var doc = global.document;
+      safely(function () { initPerformances(doc, localISODate(new Date())); });
+      safely(function () { initSubject(doc, global.location.search); });
+      safely(function () { initSubjectLinks(doc); });
     };
     if (global.document.readyState === 'loading') {
       global.document.addEventListener('DOMContentLoaded', start);

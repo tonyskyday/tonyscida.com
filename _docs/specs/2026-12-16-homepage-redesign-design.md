@@ -12,7 +12,7 @@ The current page is a long scroll of equal-weight sections with no way to jump a
 ## Goals
 
 - Phone first: the full page reads as a "link-in-bio" stack — profile, social icons, then one card per destination — every target at least 44px.
-- Desktop: two columns — a profile panel on the left that stays in view (sticky), a grid of destination cards on the right.
+- Desktop: two columns — a profile panel on the left that stays in view (sticky, when the window is at least 680px tall), a grid of destination cards on the right.
 - Upcoming performances never show past dates, and the section never vanishes or looks broken when there are no dates.
 - Content stays editable the way it is today: `_config.yml` for copy, `_data/*.yml` for performances, social links and the blog post.
 
@@ -30,7 +30,7 @@ The current page is a long scroll of equal-weight sections with no way to jump a
 
 ## Constraints
 
-- Jekyll on GitHub Pages (no custom plugins). Files: `_layouts/front.html`, `_includes/head.html`, `css/main.scss`, `_config.yml`, `_data/performances.yml`, `_data/social.yml`, `_data/blog.yml`.
+- Jekyll on GitHub Pages (no custom plugins). Files: `_layouts/front.html`, `_includes/head.html`, `css/main.scss`, `_config.yml`, `_data/performances.yml`, `_data/social.yml`, `_data/blog.yml`; added in this work: `js/home.js`, `_tests/`.
 - `site.time` is the build time; the page is only rebuilt on push or by the weekly rebuild workflow.
 - `scale-shuffle.html` has its own inline styles and does not use `main.css` — rewriting `main.scss` is safe for it.
 
@@ -49,7 +49,7 @@ Look: today's palette and type carried over — Fraunces (display) + Outfit (bod
 **Left panel / top of phone page** — headshot (round), name, "Musician · Communicator", short bio, "Richmond, Virginia", row of round social icon buttons (from `_data/social.yml`), primary "Send me a message" button → `#contact`.
 
 **Destination cards, in this order:**
-1. **Hear me play** (dark card, full width) — upcoming performances. Phone: the next date only, with a link to see all. Desktop: up to three date cards side by side. Each shows date, time, ensemble, optional title, venue/location and an "Info" link when present. When fewer than three, a "More dates coming soon — follow along on Instagram" tile fills the gap; when none, that tile is the whole card.
+1. **Hear me play** (dark card, full width) — upcoming performances. Phone: the next date only, with a link to see all. Desktop: up to three date cards side by side. Each shows date, time, ensemble, optional title, venue/location and an "Info" link when present. Desktop: when fewer than three, a "More dates coming soon — follow along on Instagram" tile fills the gap. Phone and desktop: when none, that tile is the whole card.
 2. **Trumpet lessons** → `/?subject=lessons#contact` (preselects "Trumpet Lessons").
 3. **Book me for an event** → `/?subject=event#contact` (preselects "Hiring for an Event").
 4. **Fanfare Studio** → yourfanfare.com (new tab), with the real Fanfare logo mark.
@@ -61,12 +61,12 @@ Look: today's palette and type carried over — Fraunces (display) + Outfit (bod
 
 **Footer** — © year, Tony Scida.
 
-**Responsive** — one column below ~900px (panel on top, not sticky); two columns above. Max content width ~1152px.
+**Responsive** — one column below 900px (panel on top, not sticky); two columns above, with the panel sticky only when the window is at least 680px tall. Max content width ~1152px.
 
 ## Functional fixes included
 
-- **Past performances hidden at page load** — each performance carries its date in a `data-date` attribute; a few lines of inline script hide any before today (visitor's local date) and show the fallback tile if none remain. Build-time filtering stays as the first pass. This removes the dependency on scheduled rebuilds.
-- **Lessons/event cards preselect the form** using the existing `?subject=` script (extended to scroll to and focus the form).
+- **Past performances removed at page load** — each performance carries its date in a `data-date` attribute; `js/home.js` removes (not hides — the CSS counts items with `:nth-child`) any before today (visitor's local date) and shows the fallback tile if none remain. Build-time filtering stays as the first pass. This removes the dependency on scheduled rebuilds.
+- **Lessons/event cards preselect the form** — a click sets the dropdown in place, scrolls to the form and focuses Name, without reloading. Their `/?subject=…#contact` href is the fallback (no JS, modifier clicks), and `?subject=` on arrival still preselects (the Scale Shuffle privacy page links to `?subject=scale-shuffle`).
 - **Micro.blog icon** replaced (it currently reuses the GitHub logo).
 - **favicon.ico 404** — remove the `<link>` to the missing `/favicon.ico` (the SVG favicon stays).
 - Respect `prefers-reduced-motion` for any entrance animation.

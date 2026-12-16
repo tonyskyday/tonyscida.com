@@ -4,7 +4,10 @@
 # Each link needs:
 #   - name: Display name
 #   - url: Full URL
-#   - icon: SVG icon (inline)
+#   - icon: SVG icon (inline, 18px, currentColor)
+#
+# name is the link's accessible label. Keep the "Instagram" entry named exactly that:
+# the performances card links to it ("follow along on Instagram").
 
 - name: Instagram
   url: "https://instagram.com/tonyskyday"
