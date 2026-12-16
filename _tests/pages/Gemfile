@@ -1,0 +1,8 @@
+# frozen_string_literal: true
+
+# The gems GitHub Pages builds the live site with (https://pages.github.com/versions/).
+# CI builds the site with these as well as with the main Gemfile, so a template or
+# stylesheet that only works under Jekyll 4 fails before it reaches the live site.
+source "https://rubygems.org"
+
+gem "github-pages", "232", group: :jekyll_plugins

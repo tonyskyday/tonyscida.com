@@ -1,8 +1,8 @@
-# Upcoming Performances
-# Edit this file to update the performances section on your website
+# Upcoming Performances ("Hear me play" card on the homepage)
+# Edit this file to update the performances on your website
 #
 # Format:
-#   - date: YYYY-MM-DD
+#   - date: YYYY-MM-DD   (required, in this exact form; _tests/run.sh flags anything else)
 #     time: "Time"
 #     ensemble: "Group Name"
 #     title: "Concert Title (optional)"
@@ -10,8 +10,8 @@
 #     location: "City, State"
 #     link: "https://... (optional)"
 #
-# Performances are automatically sorted by date.
-# Remove past performances as needed.
+# Performances are automatically sorted by date, and past dates are hidden
+# (at build time and again in the visitor's browser), so removing old ones is optional.
 
 - date: 2026-03-01
   time: "6:00 PM"
