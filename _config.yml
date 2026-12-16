@@ -4,6 +4,7 @@ tagline: "Musician · Communicator"
 author: Tony Scida
 email: tony@tonyscida.com
 location: "Richmond, Virginia"
+timezone: America/New_York
 
 # Hero section
 hero:
@@ -17,39 +18,58 @@ baseurl: ""
 headshot: "/img/headshot.jpg"
 fanfare_logo: "/img/fanfare-logo.png"
 
-# Music card
-music:
-  description: "I perform regularly with groups in Richmond, including the [Richmond Philharmonic](https://www.richmondphilharmonic.org) and the Richmond Brass and Percussion Consort. I offer private lessons for beginner through intermediate students, in-person in the Richmond area or online."
-  services:
-    - "Private lessons (online or in-person)"
-    - "Weddings, events & recording sessions"
-  button_text: "Get in Touch"
+# Destination cards
+cards:
+  lessons:
+    title: "Trumpet lessons"
+    subtitle: "Beginner–intermediate · Richmond or online"
+    subject: lessons
+  event:
+    title: "Book me for an event"
+    subtitle: "Weddings, services and recording sessions"
+    subject: event
 
-# Fanfare Studio (Work card)
+# Fanfare Studio card
 fanfare:
   url: "https://yourfanfare.com"
-  description: "A creative communications firm helping companies and organizations solve marketing challenges. Founded in 2021 after 20+ years in PR, advertising, and nonprofit management—including 12 years at [The Hodges Partnership](https://www.hodgespart.com), a top 100 independent PR firm."
-  services:
-    - "Writing & editing"
-    - "Communications strategy"
-    - "Creative development"
-  button_text: "Visit Fanfare Studio"
+  title: "Fanfare Studio"
+  subtitle: "Writing, communications strategy and creative development for companies and organizations"
+
+# About paragraph (markdown)
+about: "I play trumpet with the [Richmond Philharmonic](https://www.richmondphilharmonic.org) and the Richmond Brass and Percussion Consort, and teach beginner through intermediate students in person around Richmond or online. By day I run [Fanfare Studio](https://yourfanfare.com), a creative communications firm I founded in 2021 after 20+ years in PR, advertising and nonprofit management — including 12 years at [The Hodges Partnership](https://www.hodgespart.com)."
 
 # Performances section
 performances:
-  title: "Upcoming Performances"
-  subtitle: "Catch me playing around Richmond and beyond"
+  title: "Hear me play"
+  subtitle: "Richmond and beyond"
+  fallback: "More dates coming soon — follow along on"
 
-# Photography section
+# Photography card (first 4 shown on desktop, first 3 on phones)
 photography:
   title: "Photography"
-  subtitle: "I love to take pictures with a variety of modern and vintage cameras"
-  link_text: "View more on Glass"
+  link_text: "More on Glass"
   link_url: "https://glass.photo/tonyskyday"
-
-# Connect section
-connect:
-  title: "Connect"
+  photos:
+    - src: "/img/gallery/James-River-Aug-2025-11.jpg"
+      alt: "James River, Richmond"
+    - src: "/img/gallery/Memphis-Dec-2024-3.jpg"
+      alt: "Beale Street doors, Memphis"
+    - src: "/img/gallery/Libby-Hill-2024-1.jpg"
+      alt: "Libby Hill Park"
+    - src: "/img/gallery/250807000381400033.jpg"
+      alt: "Red truck"
+    - src: "/img/gallery/Fan-Truck-Back.jpg"
+      alt: "Chevrolet truck in the Fan"
+    - src: "/img/gallery/250807000381400018.jpg"
+      alt: "Keep Going sign"
+    - src: "/img/gallery/VisArts Scans-4.jpg"
+      alt: "Street scene film scan"
+    - src: "/img/gallery/Val Grad Photos-3.jpg"
+      alt: "Graduation portrait"
+    - src: "/img/gallery/James-River-Aug-2025-2.jpg"
+      alt: "James River"
+    - src: "/img/gallery/250807000381400035.jpg"
+      alt: "Forest trail"
 
 # Contact section
 contact:
