@@ -174,6 +174,34 @@ def photos_card(doc, html):
         assert (i.attrs.get("alt") or "").strip(), f"photo without alt: {i.attrs.get('src')}"
         assert i.attrs.get("loading") == "lazy", f"photo not lazy: {i.attrs.get('src')}"
     assert "https://glass.photo/tonyskyday" in [a.attrs.get("href") for a in [c, *c.find_all("a")]], "Glass link missing"
+    for i in imgs:
+        assert i.parent.tag == "a" and i.parent.attrs.get("href") == "https://glass.photo/tonyskyday", \
+            f"photo not linked to Glass: {i.attrs.get('src')}"
+
+
+def _hex_lum(h):
+    h = h.lstrip("#")
+    if len(h) == 3:
+        h = "".join(c * 2 for c in h)
+    def ch(v):
+        v = int(v, 16) / 255
+        return v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4
+    r, g, b = (ch(h[i:i + 2]) for i in (0, 2, 4))
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
+def _contrast(a, b):
+    la, lb = sorted((_hex_lum(a), _hex_lum(b)), reverse=True)
+    return (la + 0.05) / (lb + 0.05)
+
+
+@check
+def form_field_contrast(doc, html):
+    css = (ROOT / "_site/css/main.css").read_text()
+    m = re.search(r"\.form-input,\s*\.form-select,\s*\.form-textarea\s*\{[^}]*?border:\s*1px solid (#[0-9a-fA-F]{3,6})", css)
+    assert m, "form field border rule not found"
+    ratio = _contrast(m.group(1), "#1a2420")
+    assert ratio >= 3, f"field border contrast {ratio:.2f}:1 < 3:1"
 
 
 @check

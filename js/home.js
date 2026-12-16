@@ -29,8 +29,11 @@
   function matchSubject(search, values) {
     var m = /[?&]subject=([^&#]*)/.exec(search || '');
     if (!m || !m[1]) return -1;
-    var value = decodeURIComponent(m[1].replace(/\+/g, ' '));
-    return values.indexOf(value);
+    try {
+      return values.indexOf(decodeURIComponent(m[1].replace(/\+/g, ' ')));
+    } catch (e) {
+      return -1; // malformed escape such as "100%"
+    }
   }
 
   function initPerformances(doc, today) {

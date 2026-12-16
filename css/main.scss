@@ -19,6 +19,7 @@ $on-ink-strong: #f2efeb;
 $icon-tint: #e3ebe4;
 $gold-tint: #fbefd9;
 $rule: #d5dcd6;
+$field-border: #7a8f86;
 
 $font-display: 'Fraunces', Georgia, serif;
 $font-body: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -123,12 +124,18 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 
     @include desktop {
         flex: 0 0 360px;
-        position: sticky;
-        top: 32px;
         gap: 16px;
         padding: 36px 32px;
         background: $card;
         border-radius: 24px;
+    }
+}
+
+// Pin the panel only when the window is tall enough to show all of it.
+@media (min-width: $desktop) and (min-height: 680px) {
+    .profile {
+        position: sticky;
+        top: 32px;
     }
 }
 
@@ -521,6 +528,13 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
     background: $icon-tint;
 
     @include desktop { border-radius: 10px; }
+}
+
+.photo-link {
+    display: block;
+    border-radius: 8px;
+
+    @include desktop { border-radius: 10px; }
 
     &:nth-child(n+4) { @include phone { display: none; } }
 }
@@ -616,7 +630,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
     width: 100%;
     min-height: 48px;
     padding: 0 14px;
-    border: 1px solid $secondary;
+    border: 1px solid $field-border;
     border-radius: 10px;
     background: $ink-2;
     color: $on-ink-strong;

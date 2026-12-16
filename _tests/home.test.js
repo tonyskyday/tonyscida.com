@@ -39,3 +39,8 @@ test('matchSubject_missing', () => {
   assert.equal(matchSubject('', OPTIONS), -1);
   assert.equal(matchSubject('?subject=', OPTIONS), -1);
 });
+
+test('matchSubject_malformed', () => {
+  assert.equal(matchSubject('?subject=100%', OPTIONS), -1);
+  assert.equal(matchSubject('?subject=%E0', OPTIONS), -1);
+});

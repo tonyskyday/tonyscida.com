@@ -120,7 +120,7 @@
                     </div>
                     <div class="photos-grid">
                         {% for photo in site.photography.photos limit: 4 %}
-                        <img src="{{ photo.src }}" alt="{{ photo.alt }}" loading="lazy" class="photo">
+                        <a href="{{ site.photography.link_url }}" target="_blank" rel="noopener" class="photo-link"><img src="{{ photo.src }}" alt="{{ photo.alt }}" loading="lazy" class="photo"></a>
                         {% endfor %}
                     </div>
                 </section>
