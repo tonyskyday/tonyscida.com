@@ -29,11 +29,36 @@
 
             <!-- Destination cards -->
             <main class="cards">
-                <section class="card card--perf" aria-labelledby="perf-title">
+                {% assign today = site.time | date: "%Y%m%d" | plus: 0 %}
+                {% assign upcoming = "" | split: "" %}
+                {% unless site.hide_performances %}
+                    {% for performance in site.data.performances %}
+                        {% assign perf_date = performance.date | date: "%Y%m%d" | plus: 0 %}
+                        {% if perf_date >= today %}
+                            {% assign upcoming = upcoming | push: performance %}
+                        {% endif %}
+                    {% endfor %}
+                    {% assign upcoming = upcoming | sort: "date" %}
+                {% endunless %}
+                {% assign instagram = site.data.social | where: "name", "Instagram" | first %}
+                <section class="card card--perf{% if upcoming.size == 0 %} is-empty{% endif %}{% if upcoming.size >= 3 %} is-full{% endif %}" aria-labelledby="perf-title">
                     <div class="perf-header">
                         <h2 id="perf-title" class="perf-title">{{ site.performances.title }}</h2>
                         <span class="perf-subtitle">{{ site.performances.subtitle }}</span>
                     </div>
+                    <div class="perf-list">
+                        {% for performance in upcoming %}
+                        <article class="perf-item" data-date="{{ performance.date | date: '%Y-%m-%d' }}">
+                            <p class="perf-when">{{ performance.date | date: "%a · %b %-d" }} · {{ performance.time }}</p>
+                            <p class="perf-ensemble">{{ performance.ensemble }}</p>
+                            {% if performance.title %}<p class="perf-event">{{ performance.title }}</p>{% endif %}
+                            <p class="perf-venue">{{ performance.venue }}{% if performance.location %}, {{ performance.location }}{% endif %}</p>
+                            {% if performance.link %}<a href="{{ performance.link }}" target="_blank" rel="noopener" class="perf-info">Info <span aria-hidden="true">↗</span></a>{% endif %}
+                        </article>
+                        {% endfor %}
+                        <p class="perf-fallback">{{ site.performances.fallback }} <a href="{{ instagram.url }}" target="_blank" rel="noopener">Instagram</a>.</p>
+                    </div>
+                    <button type="button" class="perf-more" hidden>See all dates</button>
                 </section>
 
                 <a href="/?subject={{ site.cards.lessons.subject }}#contact" class="card card--link card--lessons">
@@ -150,22 +175,7 @@
             <p>&copy; {{ 'now' | date: "%Y" }} {{ site.author }}</p>
         </footer>
     </div>
-<script>
-(function() {
-  var param = new URLSearchParams(window.location.search).get('subject');
-  if (param) {
-    var sel = document.getElementById('interest');
-    if (sel) {
-      for (var i = 0; i < sel.options.length; i++) {
-        if (sel.options[i].value === param) {
-          sel.selectedIndex = i;
-          break;
-        }
-      }
-    }
-  }
-})();
-</script>
+<script src="/js/home.js" defer></script>
 </body>
 
 </html>
