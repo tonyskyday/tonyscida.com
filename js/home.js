@@ -71,8 +71,16 @@
     sel.selectedIndex = idx;
     var contact = doc.getElementById('contact');
     var name = doc.getElementById('name');
-    if (contact) contact.scrollIntoView();
-    if (name) name.focus({ preventScroll: true });
+    // The browser's own jump to #contact runs after this script and resets focus,
+    // so scroll and focus once the page has finished loading.
+    var land = function () {
+      setTimeout(function () {
+        if (contact) contact.scrollIntoView();
+        if (name) name.focus({ preventScroll: true });
+      }, 0);
+    };
+    if (doc.readyState === 'complete') land();
+    else global.addEventListener('load', land);
   }
 
   var api = { localISODate: localISODate, upcomingIndexes: upcomingIndexes, seeAllNeeded: seeAllNeeded, matchSubject: matchSubject };
